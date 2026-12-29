@@ -1,0 +1,16 @@
+[package]
+name = "chars-guder-builder"
+description = "Writes the JSON Schema of the chars-guder build and reads the build back through its types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+chars-guder.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

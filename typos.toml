@@ -1,0 +1,13 @@
+[files]
+extend-exclude = ["LICENSES/", "builder/uv.lock", "source/", "entries.json"]
+
+[default.extend-words]
+als = "als"
+attributen = "attributen"
+funktion = "funktion"
+historisch = "historisch"
+legt = "legt"
+oder = "oder"
+transkription = "transkription"
+variante = "variante"
+vor = "vor"
