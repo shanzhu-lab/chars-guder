@@ -1,5 +1,12 @@
 [files]
-extend-exclude = ["LICENSES/", "builder/uv.lock", "source/", "entries.json"]
+extend-exclude = [
+  "LICENSES/",
+  "builder/uv.lock",
+  "source/",
+  "entries.json",
+  "corrections/",
+  "site/package-lock.json",
+]
 
 [default.extend-words]
 als = "als"
@@ -11,3 +18,15 @@ oder = "oder"
 transkription = "transkription"
 variante = "variante"
 vor = "vor"
+alle = "alle"
+deine = "deine"
+ein = "ein"
+feld = "feld"
+formen = "formen"
+ist = "ist"
+klicks = "klicks"
+komma = "komma"
+passt = "passt"
+sie = "sie"
+unter = "unter"
+worte = "worte"

@@ -17,3 +17,9 @@ path = "entries.json"
 precedence = "override"
 SPDX-FileCopyrightText = ["Andreas Guder", "2026 Adrian Hill"]
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "corrections/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["Andreas Guder", "the contributors of chars-guder"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"

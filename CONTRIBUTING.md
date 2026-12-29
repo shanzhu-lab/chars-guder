@@ -11,6 +11,13 @@ A correction of `entries.json`, or a translation of his text, comes in under the
 `source/` holds his posts, cut from the saved pages, and their text is never edited.
 A slip in his prose is set right by the `patch` of its entry.
 
+The easiest way to correct an entry is the site at [shanzhu.de/chars-guder](https://shanzhu.de/chars-guder/).
+Choose a character, change what is wrong, and send the correction with a GitHub account or by email.
+With an account, GitHub opens a pull request that adds one file to `corrections/`.
+A check answers on the pull request with a picture of the entry before and after, and says whether the dataset builds with it.
+Once the pull request is merged, the correction is folded into `entries.json` and its file is deleted.
+A correction sent by email is the same file, which a maintainer adds to `corrections/`.
+
 ## Code
 
 The code is under MIT OR Apache-2.0, at your option.
