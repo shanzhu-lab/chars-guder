@@ -34,9 +34,7 @@
 		const glyphs = [entry.block, correction.block].flatMap((b) => platesOf(entry, b).map((p) => p.glyph));
 		Promise.all(glyphs.map(loadGlyph))
 			.then(() => tick())
-			.then(() =>
-				requestAnimationFrame(() => (document.body.dataset.ready = String(document.documentElement.scrollHeight)))
-			);
+			.then(() => (document.body.dataset.ready = String(document.documentElement.scrollHeight)));
 	});
 </script>
 

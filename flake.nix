@@ -164,7 +164,7 @@
             runtimeEnv = {
               CHROME = lib.getExe pkgs.chromium;
               FONTCONFIG_FILE = pkgs.makeFontsConf {
-                fontDirs = [
+                fontDirectories = [
                   pkgs.noto-fonts
                   pkgs.noto-fonts-cjk-serif
                   pkgs.noto-fonts-cjk-sans
