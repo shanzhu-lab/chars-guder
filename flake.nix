@@ -96,6 +96,85 @@
                   --out $out
                 ${builder}/bin/chars-guder-builder schema --out $out/schema
               '';
+          nodeModules = pkgs.importNpmLock.buildNodeModules {
+            npmRoot = ./site;
+            nodejs = pkgs.nodejs_26;
+          };
+          linkNodeModules = ''
+            mkdir -p node_modules
+            ln -sfn ${nodeModules}/node_modules/{.bin,.package-lock.json,*} node_modules/
+          '';
+          siteData =
+            pkgs.runCommand "chars-guder-site-data"
+              {
+                src = lib.fileset.toSource {
+                  root = ./.;
+                  fileset = lib.fileset.unions [
+                    ./builder/guder
+                    ./builder/tools
+                    ./source
+                    ./entries.json
+                  ];
+                };
+              }
+              ''
+                PYTHONPATH=$src/builder ${python}/bin/python3 -B -m tools.site \
+                  --strokes ${strokes}/strokes.json \
+                  --out $out
+              '';
+          siteTree = ''
+            cp -r --no-preserve=mode ${
+              lib.fileset.toSource {
+                root = ./.;
+                fileset = lib.fileset.unions [
+                  ./site
+                  ./entries.json
+                ];
+              }
+            } tree
+            cd tree/site
+            ${linkNodeModules}
+            mkdir -p static
+            cp -r --no-preserve=mode ${siteData} static/data
+            export HOME=$TMPDIR
+          '';
+          site =
+            pkgs.runCommand "chars-guder-site"
+              {
+                nativeBuildInputs = [ pkgs.nodejs_26 ];
+                meta = {
+                  description = "The site that corrects the entries of chars-guder";
+                  homepage = "https://github.com/shanzhu-lab/chars-guder";
+                  license = [
+                    lib.licenses.mit
+                    lib.licenses.asl20
+                    lib.licenses.cc-by-sa-40
+                    lib.licenses.arphicpl
+                  ];
+                };
+              }
+              ''
+                ${siteTree}
+                npm run build
+                cp -r dist $out
+              '';
+          preview = pkgs.writeShellApplication {
+            name = "chars-guder-preview";
+            runtimeInputs = [ pkgs.nodejs_26 ];
+            runtimeEnv = {
+              CHROME = lib.getExe pkgs.chromium;
+              FONTCONFIG_FILE = pkgs.makeFontsConf {
+                fontDirectories = [
+                  pkgs.noto-fonts
+                  pkgs.noto-fonts-cjk-serif
+                  pkgs.noto-fonts-cjk-sans
+                ];
+              };
+            };
+            text = ''
+              exec node ${./site/scripts/preview.ts} ${site} "$@"
+            '';
+          };
           treefmt = treefmt-nix.lib.evalModule pkgs {
             projectRootFile = "flake.nix";
             programs = {
@@ -134,6 +213,8 @@
               "builder/uv.lock"
               "entries.json"
               "source/*"
+              "corrections/*"
+              "site/package-lock.json"
             ];
           };
         in
@@ -149,6 +230,10 @@
             python
             dataset
             treefmt
+            linkNodeModules
+            siteTree
+            site
+            preview
             ;
         };
     in
@@ -156,12 +241,14 @@
       packages = forAllSystems (
         pkgs:
         let
-          inherit (project pkgs) dataset;
+          inherit (project pkgs) dataset site preview;
         in
         {
           default = dataset;
           chars-guder = dataset;
+          inherit site;
         }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux { inherit preview; }
       );
 
       checks = forAllSystems (
@@ -177,6 +264,12 @@
             touch $out
           '';
           formatting = p.treefmt.config.build.check self;
+          inherit (p) site;
+          site-tests = pkgs.runCommand "chars-guder-site-tests" { nativeBuildInputs = [ pkgs.nodejs_26 ]; } ''
+            ${p.siteTree}
+            npm run test
+            touch $out
+          '';
         }
       );
 
@@ -204,7 +297,13 @@
               uv
               ruff
               ty
+              nodejs_26
             ];
+            shellHook = ''
+              if [ -f site/package-lock.json ] && { [ ! -e site/node_modules ] || [ -L site/node_modules/.package-lock.json ]; }; then
+                (cd site && ${p.linkNodeModules})
+              fi
+            '';
             env = {
               GUDER_STROKES = "${p.strokes}/strokes.json";
               GUDER_LICENSES = p.licenses;

@@ -1,0 +1,49 @@
+name: Fold
+
+on:
+  push:
+    branches: [main]
+    paths: ["corrections/**"]
+
+permissions: {}
+
+concurrency:
+  group: fold
+  cancel-in-progress: false
+
+jobs:
+  fold:
+    name: Fold the corrections into the entries
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      actions: write
+    env:
+      REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shanzhu-lab/.github/actions/setup@2fc3fbbf5ab2ee4fe3cf5013e9d69977e11ee5c6
+      - name: Fold and build
+        id: fold
+        run: |
+          if ! ls corrections/*.json > /dev/null 2>&1; then
+            echo "folded=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          nix develop -c python -m tools.correct --message > "$RUNNER_TEMP/message"
+          nix develop -c python -m tools.correct
+          nix develop -c python builder/build.py --out "$RUNNER_TEMP/out"
+          echo "folded=true" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        if: steps.fold.outputs.folded == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add --all entries.json corrections
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --file "$RUNNER_TEMP/message"
+          git push --quiet "https://x-access-token:$GH_TOKEN@github.com/$REPOSITORY.git" HEAD:main
+          gh workflow run ci.yml --repo "$REPOSITORY" --ref main

@@ -1,4 +1,4 @@
-exclude: ^(builder/uv\.lock|source/.*)$
+exclude: ^(builder/uv\.lock|site/package-lock\.json|source/.*|corrections/.*)$
 repos:
   - repo: builtin
     hooks:
@@ -83,4 +83,16 @@ repos:
         entry: python -m tools.format --check
         language: system
         files: ^entries\.json$
+        pass_filenames: false
+      - id: eslint
+        name: eslint and prettier
+        entry: npm --prefix site run --silent lint
+        language: system
+        files: ^site/.*\.(ts|svelte|css|html)$
+        pass_filenames: false
+      - id: svelte-check
+        name: svelte-check
+        entry: npm --prefix site run --silent check
+        language: system
+        files: ^site/.*\.(ts|svelte)$
         pass_filenames: false

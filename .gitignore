@@ -10,3 +10,7 @@ CLAUDE.md
 PLAN*.md
 docs/SPEC.md
 docs/REVIEW.md
+/preview/
+site/node_modules/
+site/dist/
+site/static/data/

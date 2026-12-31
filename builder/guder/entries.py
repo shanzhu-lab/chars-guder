@@ -17,6 +17,7 @@ as the line it changes. `tools/format.py` rewrites it that way.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -34,6 +35,12 @@ def load(path: Path) -> dict[int, dict]:
         if "char" not in entry or "parts" not in entry:
             raise SystemExit(f"{path.name}: Nr.{nr} needs `char` and `parts`")
     return {int(nr): entry for nr, entry in raw.items()}
+
+
+def digest(entry: dict) -> str:
+    """What names one state of an entry: a correction says which state it was made from."""
+    text = json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def inline(value) -> str:

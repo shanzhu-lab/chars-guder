@@ -37,6 +37,7 @@ ENTRY_BREAK = re.compile(
     r"<br\s*/?>\s*<br\s*/?>(?=(?:\s|&nbsp;)*Nr\.\s?\d+\s*[^\d\s(])", re.IGNORECASE
 )
 ENTRY_START = re.compile(r"Nr\.\s?\d+")
+ENTRY_NR = re.compile(r"Nr\.\s?(\d+)\s*")
 
 
 def clean(fragment: str) -> str:
@@ -340,7 +341,7 @@ def parse_readings(rest: str) -> list[dict]:
 
 def parse_entry(raw_frag: str, edits: dict[int, dict]) -> dict | None:
     text = clean(raw_frag)
-    m = re.match(r"Nr\.\s?(\d+)\s*", text)
+    m = ENTRY_NR.match(text)
     if not m:
         return None
     rank = int(m.group(1))
@@ -394,10 +395,29 @@ def parse_source(raw: str, edits: dict[int, dict] | None = None) -> list[dict]:
     """Guder's page -> entries in rank order, their parts still to come. `edits` is
     `entries.json` by rank (`entries.load`)."""
     entries = []
-    for para in PARA.findall(raw):
-        for frag in ENTRY_BREAK.split(para):
-            if ENTRY_START.match(clean(frag)):
-                e = parse_entry(frag, edits or {})
-                if e:
-                    entries.append(e)
+    for frag in fragments(raw):
+        e = parse_entry(frag, edits or {})
+        if e:
+            entries.append(e)
     return sorted(entries, key=lambda e: e["rank"])
+
+
+def fragments(raw: str) -> list[str]:
+    """The HTML of each entry of the page, in the order of the page."""
+    return [
+        frag
+        for para in PARA.findall(raw)
+        for frag in ENTRY_BREAK.split(para)
+        if ENTRY_START.match(clean(frag))
+    ]
+
+
+def printed(raw: str) -> dict[int, str]:
+    """The prose of each entry as Guder printed it, by rank: what a `patch` matches in."""
+    out = {}
+    for frag in fragments(raw):
+        text = clean(frag)
+        m = ENTRY_NR.match(text)
+        if m:
+            out[int(m.group(1))] = text[m.end() :]
+    return out

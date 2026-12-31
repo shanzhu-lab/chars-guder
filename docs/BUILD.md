@@ -98,6 +98,47 @@ When an entry is corrected:
 - An entry whose component turns out to be Guder's Phonetikum gets the `kind` 形聲, alone or beside the review's.
   A Phonetikum inside a component does not count.
 
+## Corrections
+
+`site/` is the correction site, a Svelte app served at `shanzhu.de/chars-guder`, with each entry at `/<Nr>`.
+It shows an entry as a reader sees it and edits its whole block of `entries.json`:
+the parts with their roles, forms, places and strokes, the evidence, the patches of the prose, the readings and the type.
+Where a reader changes the glyph or the evidence of a part, the site sets `visible` and `extra` itself:
+`visible` where the glyph is not in the prose, and `extra` where it is but the part has no evidence.
+`site/src/lib/check.ts` holds the checks of the build that concern one entry, so that a reader is told what does not fit before sending.
+A test runs them over every entry, and compares the site's digest and layout of each block with the builder's.
+
+`python -m tools.site` writes the site's data to `site/static/data`:
+one file per entry with its prose as printed, its block and the block's digest,
+one file per glyph with the outlines of its strokes from chars-makemeahanzi,
+and the list of the entries.
+
+The site sends a correction as one file, `corrections/<Nr>-<id>.json`:
+
+```json
+{
+  "correction": 1,
+  "entry": 8,
+  "base": "…",
+  "block": {}
+}
+```
+
+`block` is the entry's whole block as it is to be.
+`base` is the digest of the block it was made from, and a correction of an entry that has changed since is refused.
+With a GitHub account, the site opens GitHub's editor with the file filled in, which forks the repository and opens a pull request.
+Without one, it writes an email with the file, which a maintainer adds to `corrections/`.
+
+Three workflows carry a correction:
+
+- `correction.yml` runs on a pull request that touches `corrections/`.
+  It runs the code of the main branch over the files of the pull request and nothing else of it.
+  It takes a picture of each entry before and after with `nix run .#preview`, folds the corrections in and builds the dataset,
+  pushes the pictures to the branch `previews` and shows them in a comment on the pull request.
+- `fold.yml` runs when a file of `corrections/` reaches the main branch.
+  It runs `python -m tools.correct`, which folds every correction into `entries.json` and deletes its file, builds the dataset, and commits.
+- `ci.yml` builds the site with `nix build .#site` and deploys it to GitHub Pages from the main branch.
+
 ## Places and strokes
 
 The places and strokes of the parts are kept by hand, and nothing recomputes them.
@@ -122,6 +163,8 @@ python -m tools.entry --since OLD.html   # entries new or changed since an older
 python -m tools.check 8                  # what to decide by eye, which never fails
 python -m tools.patches                  # every correction of the prose
 python -m tools.format                   # put entries.json back in its layout
+python -m tools.site                     # the data of the correction site, to site/static/data
+python -m tools.correct                  # fold the corrections of corrections/ into entries.json
 ```
 
 ## When Guder's page changes

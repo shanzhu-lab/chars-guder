@@ -20,6 +20,8 @@ The components were read from his prose by a language model and reviewed by hand
 
 [`docs/SCHEMA.md`](docs/SCHEMA.md) describes the format.
 
+An error in the data is corrected at [shanzhu.de/chars-guder](https://shanzhu.de/chars-guder/), in German or English and without knowing the format. [`CONTRIBUTING.md`](CONTRIBUTING.md) says what happens to a correction.
+
 ## Usage
 
 Download the archive of a [release](https://github.com/shanzhu-lab/chars-guder/releases). Releases follow Semantic Versioning, and the major version is the schema version of the build.
@@ -48,6 +50,8 @@ prek run --all-files   # run them by hand
 python builder/build.py --out out   # the data without Nix, which checks entries.json
 python -m tools.diff                # what is new or changed on Guder's blog
 python -m tools.fetch               # save his posts from the blog to source/
+python -m tools.site                # the data of the correction site, to site/static/data
+npm --prefix site run dev           # the correction site
 ```
 
 [`docs/BUILD.md`](docs/BUILD.md) says how the build works.
@@ -60,7 +64,7 @@ python -m tools.fetch               # save his posts from the blog to source/
 | [Die 60 wichtigsten Signifika der chinesischen Schrift](https://blogs.fu-berlin.de/andreasguder-hanzi/die-60-wichtigsten-signifika-der-chinesischen-schrift/) | Andreas Guder 顾安达                         | [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `source/`, saved 2026-09-18           |
 | [chars-makemeahanzi](https://github.com/shanzhu-lab/chars-makemeahanzi)                                                                                       | Arphic Technology, by way of Shaunak Kishore | [Arphic-1999](https://spdx.org/licenses/Arphic-1999.html)       | `flake.lock`, as `chars-makemeahanzi` |
 
-CC BY-SA 4.0 asks an adaptation to credit Guder, link the license, say what was changed and stay under the same license, which `meta.notice` of both files and `NOTICE.md` do. Of chars-makemeahanzi the build reads how many strokes each glyph has and nothing else, to check the stroke indices of `entries.json`, so nothing under its license is in `result/`.
+CC BY-SA 4.0 asks an adaptation to credit Guder, link the license, say what was changed and stay under the same license, which `meta.notice` of both files and `NOTICE.md` do. Of chars-makemeahanzi the build reads how many strokes each glyph has and nothing else, to check the stroke indices of `entries.json`, so nothing under its license is in `result/`. The correction site draws the glyphs from its outlines, and serves its notice and licenses beside them.
 
 ## License
 
