@@ -169,6 +169,7 @@ def bare_gloss(span: str, cut_short: bool) -> str | None:
 QUALIFIER = re.compile(r"\s*,\s*((?:[^\W\d][\w.]*\s+){1,4})")
 ETYMOLOGY = re.compile(r"Signifik|Phonetik|Komponent|symbolis|wozu|daher|^\W*als\s*$")
 ORIGINALLY = re.compile(r"\s*\.\s*(Ursprünglich(?:\s+wohl)?)\s*")
+WIDENED = re.compile(r"(?:erweitert|entwickelt|abstrahiert) zu$")
 BARE = re.compile(r"\s*,\s*([^\W\d][\w.-]*(?:\s+[\w.-]+){0,2})\s*[;,]\s*")
 MEASURE = re.compile(
     r"\s*,?\s*\(([^()]*\bZEW\b[^()]*)\)|\s*(?:,|und|sowie)\s+((?:[^\W\d]\w*\s+){0,2}ZEW\b(?:\s+für\s+[^.;,:()„“”]+)?)\s*(?=[.;,:]|$)"
@@ -182,10 +183,11 @@ def quoted_run(head: str, masked: str, gm: re.Match, end: int) -> list[str]:
     (命's „Leben, Schicksal” und „Befehl”), or a slash
     (后's „hinter, nach, später“ / „Königin“), or after a comma a few words that
     qualify the next (就's „sich nähern“, heute gramm. Partikel „entsprechend, …“),
-    which stay with it, or a few unquoted words of a sense group of their own (里's
-    Längenmaß) — a sentence end or any other prose means the next quote belongs to
-    the etymology. What Guder says the sense is a measure word for right after the
-    run joins its last group (些's „einige; ZEW für kleine, unbestimmte Mengen“).
+    which stay with it unless they only say that the sense widened (从's „folgen“,
+    Bedeutung erweitert zu „von…her, seit“), or a few unquoted words of a sense group of
+    their own (里's Längenmaß) — a sentence end or any other prose means the next quote
+    belongs to the etymology. What Guder says the sense is a measure word for right after
+    the run joins its last group (些's „einige; ZEW für kleine, unbestimmte Mengen“).
     """
     parts, stop = [], gm.end()
     m: re.Match | None = gm
@@ -201,7 +203,10 @@ def quoted_run(head: str, masked: str, gm: re.Match, end: int) -> list[str]:
             and sentence_end(gap) is None
             and not ETYMOLOGY.search(gap)
         ):
-            parts[-1] += f"; {q.group(1).strip()}: {gloss}"
+            words = q.group(1).strip()
+            parts[-1] += (
+                f"; {gloss}" if WIDENED.search(words) else f"; {words}: {gloss}"
+            )
         elif (b := BARE.fullmatch(gap)) and not ETYMOLOGY.search(gap):
             parts += [b.group(1), gloss]
         elif (o := ORIGINALLY.fullmatch(gap)) and not CJK_CHAR.search(gloss):

@@ -644,6 +644,7 @@
   "parts": []},
 "110": {"char": "把",
   "patch": [["扌mit", "扌 mit"]],
+  "glosses": {"bǎ": "festhalten, Griff; Syntaxpartikel zum „Ergreifen“ eines Objekts"},
   "kind": "形聲",
   "parts": [
     {"char": "扌", "role": "S", "full": "手", "meaning": "Hand", "at": "⿰0", "strokes": "0-2", "evidence": "Signifikum „Hand“ 手 → 扌"},
@@ -1526,6 +1527,7 @@
     {"char": "儿", "role": "K", "visible": true, "at": "⿱1⿱1", "strokes": "5-6"}]},
 "263": {"char": "许",
   "patch": [["也许/yěxǔ/", "也许 /yěxǔ/"]],
+  "glosses": {"xǔ": "zustimmen, erlauben, zulassen; Morphem in: vielleicht, viele"},
   "kind": "形聲",
   "parts": [
     {"char": "讠", "role": "S", "long": "言", "meaning": "Sprache", "at": "⿰0", "strokes": "0-1", "trad": {"strokes": "0-6"}, "evidence": "Links Signifikum „Sprache“ 言 / 讠"},
@@ -7366,6 +7368,7 @@
     {"char": "早", "role": "K", "form": "historisch", "parent": "倝", "evidence": "aus 早 + 㫃 /yǎn/"},
     {"char": "㫃", "role": "K", "form": "historisch", "reading": "yǎn", "parent": "倝", "evidence": "aus 早 + 㫃 /yǎn/"}]},
 "1222": {"char": "冒",
+  "glosses": {"mào": "emporquellen, hochsteigen, kühn, betrügerisch; in: Risiko, Erkältung"},
   "kind": "會意+形聲",
   "loan": {"phonetic": false, "meaning": "„Kopfbedeckung“"},
   "parts": [
@@ -9489,6 +9492,7 @@
 "1568": {"char": "漂",
   "patch": [["氵， rechts", "氵, rechts"]],
   "glosses": {"piào": "v.a. in: perfekt, gut aussehend"},
+  "readings": [["piǎo", "durchspülen, bleichen"]],
   "kind": "形聲",
   "parts": [
     {"char": "氵", "role": "S", "full": "水", "meaning": "Wasser", "at": "⿰0", "strokes": "0-2", "evidence": "Links Signifikum „Wasser“ 水 → 氵"},
@@ -9857,6 +9861,7 @@
     {"char": "𡈼", "role": "P", "reading": "tǐng", "at": "⿺1", "strokes": "0-3", "evidence": "Phonetikum 𡈼 /tǐng/ (auch links unten in Nr.285 聽 ↓ 听 /tīng/ „hören“)."}]},
 "1627": {"char": "澳",
   "patch": [["Phonetikum奧", "Phonetikum 奧"]],
+  "glosses": {"ào": "Bucht; Morphem in: Australien, Macao"},
   "kind": "形聲",
   "parts": [
     {"char": "氵", "role": "S", "full": "水", "meaning": "Wasser", "at": "⿰0", "strokes": "0-2", "evidence": "Signifikum „Wasser“ 水 → 氵"},
@@ -10670,7 +10675,7 @@
     {"char": "丷", "role": "K", "visible": true, "at": "⿻1", "strokes": "1-2"},
     {"char": "人", "role": "S", "extra": true}]},
 "1759": {"char": "昆",
-  "patch": [["昆仑Kūnlún-Gebirge", "昆仑 Kūnlún-Gebirge"]],
+  "patch": [["Nachkommen, Morphem in", "Nachkommen“, Morphem in"], ["昆仑Kūnlún-Gebirge", "昆仑 Kūnlún-Gebirge"]],
   "parts": [
     {"char": "曰", "role": "S", "review": true, "meaning": "Körper", "at": "⿱0", "strokes": "0-3", "evidence": "曰 als Körper"},
     {"char": "比", "role": "S", "review": true, "meaning": "lange Fühler oder Beine", "at": "⿱1", "strokes": "4-7", "evidence": "比 lange Fühler oder Beine"}]},
